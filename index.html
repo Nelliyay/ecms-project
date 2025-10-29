@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ECMS – Elderly Care Monitoring System</title>
+  <meta name="description" content="Elderly Care Monitoring System – Requirements, Architecture, Rationale" />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Mermaid for diagrams -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>mermaid.initialize({ startOnLoad: true, theme: 'dark' });</script>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo"></div>
+    <div class="title">Elderly Care Monitoring System (ECMS)</div>
+  </div>
+  <div class="nav">
+    <a href="index.html" style="background:#0f172a">Overview</a>
+    <a href="requirements.html">Requirements</a>
+    <a href="design.html">High‑Level Design</a>
+    <a href="traceability.html">Traceability Matrix</a>
+    <a href="rationale.html">Design Rationale</a>
+  </div>
+
+<div class="card">
+  <h2>Project Overview</h2>
+  <p>
+    The Elderly Care Monitoring System (ECMS) is a secure, scalable platform that fuses wearable sensors,
+    ambient IoT devices, and cloud analytics to support the health, safety, and independence of elders who live alone.
+    ECMS continuously ingests vital signals (e.g., heart rate), activity patterns (e.g., gait and fall detection),
+    and environment state (e.g., temperature, stove on/off), and performs real‑time event detection to alert caregivers
+    through a mobile app and voice interfaces.
+  </p>
+  <div class="grid grid-2">
+    <div>
+      <h3>Customers & Users</h3>
+      <ul>
+        <li><strong>Customer</strong>: Home health providers, assisted‑living orgs, and families.</li>
+        <li><strong>Primary users</strong>: Elders, family caregivers, clinical staff (RN, PT), dispatch centers.</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Key Objectives</h3>
+      <ul>
+        <li>Rapid detection and reliable alerting for falls and health anomalies.</li>
+        <li>Privacy‑preserving data collection and storage with consent management.</li>
+        <li>High availability and graceful degradation during outages.</li>
+        <li>Clear, low‑friction UX for non‑technical users.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3>Deliverables</h3>
+  <ul>
+    <li><span class="badge">R</span> <a href="requirements.html">Requirements Summary</a></li>
+    <li><span class="badge">D</span> <a href="design.html">High‑Level Design</a> (architecture + UML)</li>
+    <li><span class="badge">T</span> <a href="traceability.html">Traceability Matrix</a></li>
+    <li><span class="badge">J</span> <a href="rationale.html">Design Rationale</a></li>
+  </ul>
+</div>
+
+<div class="card">
+  <h3>Top‑Level Architecture (Preview)</h3>
+<div class="mermaid">
+flowchart LR
+    Wearable[(Wearable Sensors)] --> Gateway[Edge Gateway]
+    HomeDevices[(Home IoT Devices)] --> Gateway
+
+    Gateway -->|Secure Stream| Cloud[Cloud Analytics & Event Bus]
+
+    Cloud --> Alerts[Alert Service]
+    Cloud --> Trends[Health Trends Service]
+    Cloud --> Storage[(Secure Data Storage)]
+
+    Alerts --> CaregiverApp[Caregiver Mobile App]
+    Alerts --> Emergency[Emergency Services]
+    Trends --> CaregiverApp
+</div>
+
+  <p class="muted">See full details in <a href="design.html">High‑Level Design</a>.</p>
+</div>
+
+<div class="card">
+  <h2>Design Summary & Conclusion</h2>
+  
+  <h3>Architecture Overview</h3>
+  <p>The ECMS design employs an event-driven microservices architecture that balances real-time responsiveness with system reliability. The edge-to-cloud pipeline ensures continuous monitoring even during connectivity issues, while the cloud-based analytics provide sophisticated detection capabilities.</p>
+  
+  <h3>Key Design Principles</h3>
+  <ul>
+    <li><strong>Privacy by Design:</strong> Local processing for sensitive data, consent-aware access controls, and data minimization throughout</li>
+    <li><strong>Reliability First:</strong> Multi-channel alerting, graceful degradation, and comprehensive observability</li>
+    <li><strong>Accessibility:</strong> Voice-first interactions and WCAG-compliant interfaces for diverse user needs</li>
+    <li><strong>Scalability:</strong> Horizontal scaling architecture supporting growth from 10k to 100k households</li>
+  </ul>
+  
+  <h3>Technical Innovation</h3>
+  <p>The system combines edge computing for low-latency processing with cloud-based ML models for accurate detection. The hybrid approach optimizes both performance and privacy while maintaining the flexibility to adapt detection algorithms over time.</p>
+  
+  <h3>Quality Attributes Achieved</h3>
+  <div class="grid grid-2">
+    <div>
+      <h4>Performance</h4>
+      <ul>
+        <li>Sub-10s alert latency (P95)</li>
+        <li>Real-time stream processing</li>
+        <li>Edge pre-processing reduces cloud load</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Reliability</h4>
+      <ul>
+        <li>99.9% availability target</li>
+        <li>Multi-channel alerting</li>
+        <li>Graceful degradation patterns</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Security</h4>
+      <ul>
+        <li>End-to-end encryption</li>
+        <li>Consent-aware access controls</li>
+        <li>Immutable audit trails</li>
+      </ul>
+    </div>
+    <div>
+      <h4>Usability</h4>
+      <ul>
+        <li>Voice-first elder interface</li>
+        <li>Mobile-optimized caregiver app</li>
+        <li>WCAG 2.2 Level AA compliance</li>
+      </ul>
+    </div>
+  </div>
+  
+  <h3>Implementation Roadmap</h3>
+  <p>The design supports a phased implementation approach:</p>
+  <ol>
+    <li><strong>Phase 1:</strong> Core edge gateway and basic fall detection</li>
+    <li><strong>Phase 2:</strong> Cloud analytics and multi-channel alerting</li>
+    <li><strong>Phase 3:</strong> Advanced ML models and voice interactions</li>
+    <li><strong>Phase 4:</strong> Full feature set and scale optimization</li>
+  </ol>
+  
+  <h3>Risk Mitigation</h3>
+  <p>Key risks identified and addressed:</p>
+  <ul>
+    <li><strong>False Alarms:</strong> Model ensembles and contextual validation</li>
+    <li><strong>Privacy Breaches:</strong> Encryption, consent enforcement, and regular audits</li>
+    <li><strong>Connectivity Loss:</strong> Edge buffering and SMS fallback</li>
+    <li><strong>Model Drift:</strong> Continuous monitoring and A/B testing framework</li>
+  </ul>
+  
+  <p class="muted">This design represents a comprehensive solution for elderly care monitoring that prioritizes safety, privacy, and usability while maintaining the technical rigor required for a production healthcare system.</p>
+</div>
+
+  <div class="footer">
+    © 2025 – Prepared by <strong>Nelli Yayloyan</strong>. Last updated 2025-10-28 14:15.
+  </div>
+</div>
+</body>
+</html>

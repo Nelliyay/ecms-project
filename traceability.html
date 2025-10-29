@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ECMS – Elderly Care Monitoring System</title>
+  <meta name="description" content="Elderly Care Monitoring System – Requirements, Architecture, Rationale" />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Mermaid for diagrams -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>mermaid.initialize({ startOnLoad: true, theme: 'dark' });</script>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo"></div>
+    <div class="title">Elderly Care Monitoring System (ECMS)</div>
+  </div>
+  <div class="nav">
+    <a href="index.html">Overview</a>
+    <a href="requirements.html">Requirements</a>
+    <a href="design.html">High‑Level Design</a>
+    <a href="traceability.html" style="background:#0f172a">Traceability Matrix</a>
+    <a href="rationale.html">Design Rationale</a>
+  </div>
+
+<div class="card">
+  <h2>Traceability Matrix</h2>
+  <p>Mapping of requirements to design components and implementation artifacts.</p>
+  <table class="table">
+    <thead><tr><th>Requirement</th><th>Component(s)</th><th>Module/Artifact</th></tr></thead>
+    <tbody>
+      <tr><td>FR-1</td><td>C-1, C-3, C-4, C-6</td><td>FallDetectionRules, AccelerometerModel</td></tr>
+<tr><td>FR-2</td><td>C-1, C-3, C-4, C-5</td><td>HRBaselineModel, AnomalyDetector</td></tr>
+<tr><td>FR-3</td><td>C-6, C-7</td><td>AlertPolicyEngine, Notifier</td></tr>
+<tr><td>FR-4</td><td>C-7, C-8</td><td>CaregiverAPI, TimelineView</td></tr>
+<tr><td>FR-5</td><td>C-1</td><td>LocalVoiceAgent</td></tr>
+<tr><td>FR-6</td><td>C-7</td><td>ReminderService</td></tr>
+<tr><td>FR-7</td><td>C-7, C-9</td><td>OpsDashboard</td></tr>
+<tr><td>FR-8</td><td>C-1</td><td>EdgeBuffer</td></tr>
+<tr><td>FR-9</td><td>C-8</td><td>ConsentService</td></tr>
+<tr><td>FR-10</td><td>C-9</td><td>AuditLog</td></tr>
+<tr><td>NFR-1</td><td>C-2..C-9</td><td>Multi-AZ Deploy, Health Probes</td></tr>
+<tr><td>NFR-2</td><td>C-4, C-6</td><td>Latency SLO, P95 Tracking</td></tr>
+<tr><td>NFR-3</td><td>C-8</td><td>mTLS, KMS, AES-256</td></tr>
+<tr><td>NFR-4</td><td>C-8</td><td>Data Minimization, DP</td></tr>
+<tr><td>NFR-5</td><td>C-3, C-4, C-7</td><td>Horizontal Scale Tests</td></tr>
+<tr><td>NFR-6</td><td>C-3, C-4</td><td>Chaos, Circuit Breakers</td></tr>
+<tr><td>NFR-7</td><td>C-7</td><td>WCAG Audit, Voice UI</td></tr>
+<tr><td>NFR-8</td><td>C-9</td><td>OTel, SLOs, Runbooks</td></tr>
+    </tbody>
+  </table>
+  <p class="muted">Notation: Component IDs correspond to the <a href="design.html">High-Level Design</a>. Module/Artifact column shows the specific software modules or implementation artifacts for each requirement.</p>
+</div>
+
+<div class="card">
+  <h3>Module/Artifact Glossary</h3>
+  <p>Reference guide.</p>
+  
+  <h4>Functional Requirements Modules</h4>
+  <table class="table">
+    <thead><tr><th>Term</th><th>Simple Explanation</th></tr></thead>
+    <tbody>
+      <tr><td><strong>FallDetectionRules</strong></td><td>Software rules that analyze sensor data to identify falls (e.g., sudden drop + impact + no movement)</td></tr>
+      <tr><td><strong>AccelerometerModel</strong></td><td>AI model trained to recognize fall patterns from motion sensor data</td></tr>
+      <tr><td><strong>HRBaselineModel</strong></td><td>AI model that learns each person's normal heart rate patterns</td></tr>
+      <tr><td><strong>AnomalyDetector</strong></td><td>Software that identifies when vitals deviate significantly from normal ranges</td></tr>
+      <tr><td><strong>AlertPolicyEngine</strong></td><td>Software that manages notification rules (who to contact, when, and how)</td></tr>
+      <tr><td><strong>Notifier</strong></td><td>Service that sends push notifications, SMS texts, and voice calls</td></tr>
+      <tr><td><strong>CaregiverAPI</strong></td><td>Interface allowing the mobile app to request and receive elder data</td></tr>
+      <tr><td><strong>TimelineView</strong></td><td>App screen showing chronological history of activities and health data</td></tr>
+      <tr><td><strong>LocalVoiceAgent</strong></td><td>Voice recognition software running on the edge gateway (processes commands like "Help!")</td></tr>
+      <tr><td><strong>ReminderService</strong></td><td>Software that schedules and sends medication and appointment reminders</td></tr>
+      <tr><td><strong>OpsDashboard</strong></td><td>Web interface for monitoring staff to oversee multiple households simultaneously</td></tr>
+      <tr><td><strong>EdgeBuffer</strong></td><td>Local storage on gateway device that saves sensor data during internet outages</td></tr>
+      <tr><td><strong>ConsentService</strong></td><td>Software managing privacy permissions (what data users agreed to share)</td></tr>
+      <tr><td><strong>AuditLog</strong></td><td>Permanent, tamper-proof record of all data access and system actions</td></tr>
+    </tbody>
+  </table>
+
+  <h4>Non-Functional Requirements Artifacts</h4>
+  <table class="table">
+    <thead><tr><th>Term</th><th>Simple Explanation</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Multi-AZ Deploy</strong></td><td>Multi-Availability Zone deployment: Running in multiple data centers for redundancy</td></tr>
+      <tr><td><strong>Health Probes</strong></td><td>Automated checks that verify services are running correctly</td></tr>
+      <tr><td><strong>Latency SLO</strong></td><td>Service Level Objective for response time (goal: alerts within 10 seconds)</td></tr>
+      <tr><td><strong>P95 Tracking</strong></td><td>Monitoring that 95% of requests meet the latency target</td></tr>
+      <tr><td><strong>mTLS</strong></td><td>Mutual TLS: Extra-secure encrypted connections where both sides verify identity</td></tr>
+      <tr><td><strong>KMS</strong></td><td>Key Management Service: Secure storage and management of encryption keys</td></tr>
+      <tr><td><strong>AES-256</strong></td><td>Advanced Encryption Standard with 256-bit keys (military-grade encryption)</td></tr>
+      <tr><td><strong>Data Minimization</strong></td><td>Practice of collecting only the minimum data necessary for the purpose</td></tr>
+      <tr><td><strong>DP</strong></td><td>Differential Privacy: Technique to anonymize data while preserving useful patterns</td></tr>
+      <tr><td><strong>Horizontal Scale Tests</strong></td><td>Testing that proves the system can handle more users by adding more servers</td></tr>
+      <tr><td><strong>Chaos</strong></td><td>Chaos testing: Intentionally breaking components to verify recovery mechanisms</td></tr>
+      <tr><td><strong>Circuit Breakers</strong></td><td>Software pattern that automatically stops calling failed services to prevent cascading failures</td></tr>
+      <tr><td><strong>WCAG Audit</strong></td><td>Web Content Accessibility Guidelines compliance check (ensures usability for people with disabilities)</td></tr>
+      <tr><td><strong>Voice UI</strong></td><td>Voice-controlled user interface (alternative to touchscreen for elders)</td></tr>
+      <tr><td><strong>OTel</strong></td><td>OpenTelemetry: Industry standard for monitoring, logging, and tracing system behavior</td></tr>
+      <tr><td><strong>SLOs</strong></td><td>Service Level Objectives: Measurable targets for system quality (e.g., 99.9% uptime)</td></tr>
+      <tr><td><strong>Runbooks</strong></td><td>Step-by-step operational guides for diagnosing and fixing common issues</td></tr>
+    </tbody>
+  </table>
+</div>
+
+  <div class="footer">
+    © 2025 - Prepared by <strong>Nelli Yayloyan</strong>. Last updated 2025-10-28 16:35.
+  </div>
+</div>
+</body>
+</html>

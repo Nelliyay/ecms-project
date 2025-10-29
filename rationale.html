@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ECMS – Elderly Care Monitoring System</title>
+  <meta name="description" content="Elderly Care Monitoring System – Requirements, Architecture, Rationale" />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Mermaid for diagrams -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>mermaid.initialize({ startOnLoad: true, theme: 'dark' });</script>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo"></div>
+    <div class="title">Elderly Care Monitoring System (ECMS)</div>
+  </div>
+  <div class="nav">
+    <a href="index.html">Overview</a>
+    <a href="requirements.html">Requirements</a>
+    <a href="design.html">High‑Level Design</a>
+    <a href="traceability.html">Traceability Matrix</a>
+    <a href="rationale.html" style="background:#0f172a">Design Rationale</a>
+  </div>
+
+<div class="card">
+  <h2>Design Rationale</h2>
+  <p>This section presents key design decisions, the requirements driving them, and justification for each choice.</p>
+  
+  <h3>DD-1: Event-Driven Microservices Architecture</h3>
+  <p><strong>Driven by:</strong> FR-1, FR-2, FR-3; NFR-1, NFR-2, NFR-5</p>
+  <p><strong>Decision:</strong> Build the system from small, independent services (microservices) that communicate by sending messages to each other (event-driven) through a reliable message queue (C-3) and stream processors (C-4).</p>
+  <p><strong>Justification:</strong> A traditional single-application system (monolith) would struggle when thousands of sensors send data at once, causing delays that violate our requirement for fast alerts (NFR-2). With message-based communication, each service can process data without waiting for others, resulting in faster alerts. Services can be expanded independently as usage grows (NFR-5), and messages are stored safely so nothing is lost if a service crashes (NFR-6). The downside is the system becomes more complex to manage and data updates may not happen instantly everywhere (eventual consistency).</p>
+
+  <h3>DD-2: Edge Gateway with Local Buffering</h3>
+  <p><strong>Driven by:</strong> FR-8; NFR-2, NFR-6</p>
+  <p><strong>Decision:</strong> Place a small computer (edge gateway) in each home that stores sensor data locally for up to 24 hours and does basic processing before sending to the cloud (C-1).</p>
+  <p><strong>Justification:</strong> If the internet goes down, the gateway keeps collecting and storing data so nothing is lost (FR-8). Having the gateway check data locally before sending it to the cloud reduces false alarms and makes the system faster since data doesn't have to travel to the cloud and back for every check. It also reduces how much data needs to be sent to the cloud. The downside is each home needs this extra hardware device that must be installed and maintained.</p>
+
+  <h3>DD-3: Model Registry with A/B Testing</h3>
+  <p><strong>Driven by:</strong> FR-1, FR-2; NFR-6</p>
+  <p><strong>Decision:</strong> Store all AI detection models (the software that identifies falls and health issues) in a central library (C-10) with version tracking and the ability to test new versions before fully deploying them.</p>
+  <p><strong>Justification:</strong> The accuracy of fall and heart rate detection (FR-1, FR-2) depends entirely on the AI models used. A central registry lets us quickly switch back to an older version if a new model performs poorly. We can also test new models on a small group of users first (A/B testing) to make sure they work better before giving them to everyone. This allows continuous improvement over time. The downside is we need to build and maintain this extra system, and there's a small delay when a device needs to download a new model.</p>
+
+  <h3>DD-4: Consent-Aware Access Control</h3>
+  <p><strong>Driven by:</strong> FR-9, FR-10; NFR-3, NFR-4</p>
+  <p><strong>Decision:</strong> Check the elder's privacy permissions every time someone tries to access their health data (C-8), allowing each elder to control exactly what information each caregiver can see.</p>
+  <p><strong>Justification:</strong> Simple permission systems that just check if someone is a "caregiver" or "nurse" can't support privacy requirements (NFR-4) or let elders make detailed choices about their data (FR-9). By checking permissions for each data access, we prevent unauthorized viewing of health information and comply with healthcare privacy laws like HIPAA. The system also keeps a permanent record of who accessed what data and when (FR-10). The downside is these permission checks add a small delay to data requests and make the system more complex to build.</p>
+
+  <h3>DD-5: Multi-Channel Alerting with Escalation</h3>
+  <p><strong>Driven by:</strong> FR-3; NFR-1</p>
+  <p><strong>Decision:</strong> Send emergency alerts through multiple methods—app notifications, text messages, and phone calls—and automatically contact backup people if the first person doesn't respond (C-6).</p>
+  <p><strong>Justification:</strong> If we only use app notifications, the alert fails completely if the caregiver has deleted the app, turned off notifications, or their phone is off. For health emergencies, this is unacceptable. Using multiple alert methods (app, SMS, voice call) ensures someone gets notified. The escalation system tries the primary caregiver first, then a backup person, then emergency services if needed, guaranteeing someone responds to critical situations. This achieves high reliability for alerts (NFR-1). The downside is SMS and phone calls cost money, and caregivers might get overwhelmed with too many notifications if the system isn't configured carefully.</p>
+
+  <h3>DD-6: Comprehensive Observability</h3>
+  <p><strong>Driven by:</strong> NFR-1, NFR-6, NFR-8</p>
+  <p><strong>Decision:</strong> Build monitoring tools (C-9) that track what's happening inside the system by recording detailed logs, tracing how data flows between services, and displaying health dashboards.</p>
+  <p><strong>Justification:</strong> When a system is built from many separate services talking to each other, simple error logs aren't enough to understand what went wrong. We need to see the complete path data takes through the system and measure how long each step takes. Comprehensive monitoring lets us find and fix problems much faster and can even warn us about issues before users are affected. This significantly reduces system downtime. The downside is the monitoring system itself requires servers and storage, and collecting all this information uses some computing power.</p>
+
+  <h3>DD-7: Local Voice Wake-Word Detection</h3>
+  <p><strong>Driven by:</strong> FR-5; NFR-7, NFR-4</p>
+  <p><strong>Decision:</strong> Have the home gateway listen for wake words like "Help" locally, and only send audio to the cloud after the wake word is detected.</p>
+  <p><strong>Justification:</strong> If we continuously streamed all audio from the home to the cloud, this would violate privacy rules (NFR-4) since we'd be recording everything said in someone's home. It also requires constant internet connection. By processing wake words locally, no audio leaves the home unless the elder specifically says the wake word. This works even when the internet is down (FR-8), responds faster since it doesn't need to send audio to the cloud and back, and uses much less internet bandwidth. The downside is local processing is slightly less accurate at recognizing wake words than cloud processing, and requires the home gateway to have enough computing power to run the voice recognition software.</p>
+</div>
+
+<div class="card">
+  <h3>Quality Attribute Scenarios</h3>
+  <p><strong>Fast Alerts (NFR-2):</strong> When a fall is detected, the edge gateway processes the sensor data, sends it through the message queue, the stream processor runs the AI model to confirm it's a fall, the alert service creates an alert, and a notification is sent to caregivers—all within the required time to ensure quick response.</p>
+  
+  <p><strong>System Reliability (NFR-1):</strong> If one of our data centers fails, the load balancer (traffic director) notices the problem and redirects all traffic to a healthy data center. The message queue automatically rebalances the workload, and alerts continue to be sent with minimal interruption.</p>
+  
+  <p><strong>Privacy Protection (NFR-4):</strong> When a caregiver requests to see an elder's vital signs, the system first verifies their login token, then checks if the elder gave them permission to see that specific type of data. Only if permission is granted does the system retrieve the requested data, and every access is recorded in a permanent audit log.</p>
+  
+  <p><strong>Growth Support (NFR-5):</strong> As the system grows to serve more households, we add more servers to run the stream processors and increase the capacity of the message queue. The system automatically distributes work among all available servers, keeping response times acceptable through horizontal scaling (adding more servers rather than upgrading existing ones).</p>
+</div>
+
+<div class="card">
+  <h3>Key Risks and Mitigations</h3>
+  <ul>
+    <li><strong>False Alarms:</strong> The system might incorrectly think someone fell when they didn't. We address this by using multiple AI models that "vote" on whether a fall occurred, adding contextual checks (like time of day and location), and continuously improving the models based on feedback from caregivers about false alarms.</li>
+    <li><strong>Privacy Breaches:</strong> Unauthorized people might try to access elder health data. We prevent this through encryption (scrambling data so it can't be read without a key), strict permission checking, role-based access control, and regular security testing where experts try to break into the system to find vulnerabilities.</li>
+    <li><strong>Internet Outages:</strong> If the internet goes down, sensor data could be lost. We prevent this by having the home gateway store up to 24 hours of data locally, compressing and uploading it when internet returns, and sending emergency SMS alerts through cellular networks as a backup.</li>
+    <li><strong>AI Model Degradation:</strong> The detection models might become less accurate over time as usage patterns change. We monitor model performance regularly, test new versions before deploying them to everyone, automatically switch back to older versions if accuracy drops, and set up alerts to warn us if model quality decreases.</li>
+  </ul>
+</div>
+
+  <div class="footer">
+    © 2025 - Prepared by <strong>Nelli Yayloyan</strong>. Last updated 2025-10-28 14:15.
+  </div>
+</div>
+</body>
+</html>

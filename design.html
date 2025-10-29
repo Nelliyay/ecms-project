@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ECMS – Elderly Care Monitoring System</title>
+  <meta name="description" content="Elderly Care Monitoring System – Requirements, Architecture, Rationale" />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Mermaid for diagrams -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>mermaid.initialize({ startOnLoad: true, theme: 'dark' });</script>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo"></div>
+    <div class="title">Elderly Care Monitoring System (ECMS)</div>
+  </div>
+  <div class="nav">
+    <a href="index.html">Overview</a>
+    <a href="requirements.html">Requirements</a>
+    <a href="design.html" style="background:#0f172a">High‑Level Design</a>
+    <a href="traceability.html">Traceability Matrix</a>
+    <a href="rationale.html">Design Rationale</a>
+  </div>
+
+<div class="card">
+  <h2>High‑Level Architecture</h2>
+  <p>ECMS is built from small, independent services that work together by passing messages. Data flows from home devices to the cloud. When sensor data arrives, it's converted to a standard format and placed in a reliable message queue. Software continuously analyzes this data using rules and machine learning models to detect problems like falls or abnormal heart rates. When something is detected, alerts are sent through multiple channels (app notifications, text messages, and phone calls). Each service can communicate with others through well-defined interfaces, and we can monitor everything happening in the system.</p>
+  <div class="mermaid">
+  graph TB
+    subgraph Edge
+      GW[Edge Gateway] -->|TLS| ING[Ingest API]
+      W1[Wearable SDK] --> GW
+      A1[Ambient Sensors] --> GW
+      V1[Voice Hub] --> GW
+    end
+    ING --> BUS[(Event Bus)]
+    BUS --> SP[Stream Processors]
+    SP --> TS[(Time‑Series DB)]
+    SP --> ALERT[Alert Service]
+    ALERT --> PUSH[Push/SMS/Voice]
+    ALERT --> APP[Caregiver App]
+    APP --> BFF[API BFF]
+    BFF --> AUTH[AuthZ/AuthN]
+    AUTH --> KMS[KMS/HSM]
+    APP --> DASH[Operator Dashboard]
+  </div>
+</div>
+
+<div class="card">
+  <h3>Key Components</h3>
+  <table class="table">
+    <thead><tr><th>ID</th><th>Component</th><th>Responsibilities</th></tr></thead>
+    <tbody>
+      <tr><td>C‑1</td><td>Edge Gateway</td><td>Local device aggregation; buffering; lightweight anomaly pre‑checks; secure uplink.</td></tr>
+      <tr><td>C‑2</td><td>Ingest API</td><td>Validates/authenticates device messages; schema versioning; publishes to bus.</td></tr>
+      <tr><td>C‑3</td><td>Event Bus</td><td>Durable, ordered topics for device, wellness, and alert streams.</td></tr>
+      <tr><td>C‑4</td><td>Stream Processing</td><td>Rules engine + ML models for falls, HR anomalies; deduplication; correlation.</td></tr>
+      <tr><td>C‑5</td><td>Time‑Series Store</td><td>Efficient writes/queries for metrics; downsampling/retention policies.</td></tr>
+      <tr><td>C‑6</td><td>Alert Service</td><td>Policies, escalation, multi‑channel delivery; acknowledgment tracking.</td></tr>
+      <tr><td>C‑7</td><td>BFF API</td><td>Unified API for mobile/web; aggregation; pagination; caching; rate limits.</td></tr>
+      <tr><td>C‑8</td><td>AuthN/AuthZ</td><td>OIDC/OAuth2; roles (Elder, Caregiver, Operator, Admin); consent checks.</td></tr>
+      <tr><td>C‑9</td><td>Observability</td><td>Central logs, metrics, traces; dashboards; SLO error budgets.</td></tr>
+      <tr><td>C‑10</td><td>Model Registry</td><td>Versioned ML models; A/B; drift monitoring; rollback.</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="card">
+  <h3>Domain Model (UML)</h3>
+  <div class="mermaid">
+  classDiagram
+    class Elder {
+      +id: UUID
+      +name: string
+      +dob: date
+      +address: Address
+      +medicalConditions: string[]
+      +emergencyContacts: Contact[]
+      +consentPolicy: ConsentPolicy
+      +getAge(): int
+      +updateConsent(policy: ConsentPolicy): void
+    }
+    
+    class Device {
+      +id: UUID
+      +type: DeviceType
+      +model: string
+      +batteryLevel: float
+      +status: DeviceStatus
+      +lastSeen: instant
+      +capabilities: Capability[]
+      +getBatteryStatus(): BatteryStatus
+      +updateStatus(status: DeviceStatus): void
+    }
+    
+    class SensorEvent {
+      +id: UUID
+      +deviceId: UUID
+      +timestamp: instant
+      +eventType: EventType
+      +payload: json
+      +quality: float
+      +isProcessed: boolean
+      +process(): void
+    }
+    
+    class Alert {
+      +id: UUID
+      +elderId: UUID
+      +alertType: AlertType
+      +severity: Severity
+      +status: AlertStatus
+      +createdAt: instant
+      +acknowledgedAt: instant
+      +description: string
+      +escalationLevel: int
+      +escalate(): void
+      +acknowledge(caregiverId: UUID): void
+    }
+    
+    class Caregiver {
+      +id: UUID
+      +name: string
+      +email: string
+      +phone: string
+      +role: CaregiverRole
+      +notificationPreferences: NotificationPrefs
+      +isActive: boolean
+      +sendNotification(alert: Alert): boolean
+    }
+    
+    class ConsentPolicy {
+      +id: UUID
+      +elderId: UUID
+      +dataTypes: DataType[]
+      +sharingRules: SharingRule[]
+      +effectiveAt: instant
+      +expiresAt: instant
+      +isValid(): boolean
+      +canAccess(dataType: DataType, caregiverId: UUID): boolean
+    }
+    
+    class Address {
+      +street: string
+      +city: string
+      +state: string
+      +zipCode: string
+      +coordinates: GeoPoint
+    }
+    
+    class Contact {
+      +name: string
+      +phone: string
+      +relationship: string
+      +isPrimary: boolean
+    }
+    
+    Elder "1" o-- "many" Device : owns
+    Device "1" --> "many" SensorEvent : generates
+    Elder "1" --> "many" Alert : receives
+    Elder "1" --> "many" Caregiver : authorizedFor
+    Elder "1" --> "1" ConsentPolicy : has
+    Elder "1" --> "1" Address : livesAt
+    Elder "1" --> "many" Contact : has
+    Alert "many" --> "many" Caregiver : notifies
+  </div>
+</div>
+
+<div class="card">
+  <h3>Component Interaction Diagram</h3>
+  <div class="mermaid">
+  graph TB
+    subgraph "Edge Layer"
+      W[Wearable Device]
+      A[Ambient Sensor]
+      V[Voice Hub]
+      EG[Edge Gateway]
+    end
+    
+    subgraph "Cloud Services"
+      IA[Ingest API]
+      EB[Event Bus]
+      SP[Stream Processor]
+      TS[Time Series DB]
+      AS[Alert Service]
+      NS[Notification Service]
+      BFF[API Gateway]
+      AUTH[Auth Service]
+    end
+    
+    subgraph "External Systems"
+      SMS[SMS Gateway]
+      PUSH[Push Service]
+      VOICE[Voice Gateway]
+    end
+    
+    subgraph "Client Applications"
+      CA[Caregiver App]
+      OD[Operator Dashboard]
+    end
+    
+    W --> EG
+    A --> EG
+    V --> EG
+    EG --> IA
+    IA --> EB
+    EB --> SP
+    SP --> TS
+    SP --> AS
+    AS --> NS
+    NS --> SMS
+    NS --> PUSH
+    NS --> VOICE
+    CA --> BFF
+    OD --> BFF
+    BFF --> AUTH
+    BFF --> TS
+    BFF --> AS
+  </div>
+</div>
+
+<div class="card">
+  <h3>Key Workflow Sequences</h3>
+  
+  <h4>Fall Detection and Alerting Sequence</h4>
+  <div class="mermaid">
+  sequenceDiagram
+    participant WD as Wearable Device
+    participant EG as Edge Gateway
+    participant IA as Ingest API
+    participant EB as Event Bus
+    participant SP as Stream Processor
+    participant AS as Alert Service
+    participant NS as Notification Service
+    participant CA as Caregiver App
+    
+    WD->>EG: Accelerometer data (sudden impact)
+    EG->>EG: Local anomaly check
+    EG->>IA: Sensor event (TLS)
+    IA->>EB: Publish event
+    EB->>SP: Stream processing
+    SP->>SP: ML model evaluation
+    SP->>SP: Fall detected (confidence > 0.95)
+    SP->>AS: Generate alert
+    AS->>AS: Check escalation policy
+    AS->>NS: Send notification
+    NS->>CA: Push notification
+    CA->>AS: Acknowledge alert
+    AS->>AS: Update alert status
+  </div>
+  
+  <h4>Data Access with Consent Validation</h4>
+  <div class="mermaid">
+  sequenceDiagram
+    participant CA as Caregiver App
+    participant BFF as API Gateway
+    participant AUTH as Auth Service
+    participant CS as Consent Service
+    participant TS as Time Series DB
+    
+    CA->>BFF: Request elder timeline data
+    BFF->>AUTH: Validate JWT token
+    AUTH-->>BFF: Token valid
+    BFF->>CS: Check consent for data access
+    CS->>CS: Validate consent policy
+    CS-->>BFF: Access granted
+    BFF->>TS: Query elder data
+    TS-->>BFF: Return filtered data
+    BFF-->>CA: Timeline data response
+  </div>
+  
+  <h4>Voice Interaction Flow</h4>
+  <div class="mermaid">
+  sequenceDiagram
+    participant E as Elder
+    participant VH as Voice Hub
+    participant EG as Edge Gateway
+    participant VA as Voice Agent
+    participant AS as Alert Service
+    
+    E->>VH: "Help, I fell"
+    VH->>VH: Wake word detection
+    VH->>EG: Voice command
+    EG->>VA: Process voice input
+    VA->>VA: Intent recognition
+    VA->>AS: Emergency help request
+    AS->>AS: High priority alert
+    AS->>VH: Confirmation message
+    VH->>E: "Help is on the way"
+    AS->>AS: Notify caregivers
+  </div>
+</div>
+
+  <div class="footer">
+    © 2025 – Prepared by <strong>Nelli Yayloyan</strong>. Last updated 2025-10-28 14:15.
+  </div>
+</div>
+</body>
+</html>

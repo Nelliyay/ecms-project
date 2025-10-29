@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ECMS – Elderly Care Monitoring System</title>
+  <meta name="description" content="Elderly Care Monitoring System – Requirements, Architecture, Rationale" />
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Mermaid for diagrams -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>mermaid.initialize({ startOnLoad: true, theme: 'dark' });</script>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <div class="logo"></div>
+    <div class="title">Elderly Care Monitoring System (ECMS)</div>
+  </div>
+  <div class="nav">
+    <a href="index.html">Overview</a>
+    <a href="requirements.html" style="background:#0f172a">Requirements</a>
+    <a href="design.html">High‑Level Design</a>
+    <a href="traceability.html">Traceability Matrix</a>
+    <a href="rationale.html">Design Rationale</a>
+  </div>
+
+<div class="card">
+  <h2>Requirements Summary</h2>
+  
+  <h3>Customer and Users</h3>
+  <p><strong>Customer:</strong> Home health agencies, assisted-living facilities, and families seeking to support aging-in-place independence for elderly loved ones.</p>
+  
+  <p><strong>Primary Users:</strong></p>
+  <ul>
+    <li><strong>Elders (65+ years):</strong> Individuals living independently or semi-independently who are monitored by the system.</li>
+    <li><strong>Family Caregivers:</strong> Adult children, spouses, or other family members who remotely monitor elder status and coordinate care.</li>
+    <li><strong>Clinical Staff:</strong> Nurses, physical therapists, and care coordinators who review health trends and provide professional care guidance.</li>
+    <li><strong>Operations Center Personnel:</strong> Professional monitoring staff who oversee multiple client households and respond to escalated alerts.</li>
+  </ul>
+
+  <h3>Requirements Overview</h3>
+  <p>Each requirement has a unique ID for tracking. Functional requirements (what the system does) use <span class="mono">FR-</span>; non-functional requirements (how well it does it) use <span class="mono">NFR-</span>.</p>
+  
+  <h3>Functional Requirements</h3>
+  <table class="table">
+    <thead><tr><th>ID</th><th>Requirement</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr><td>FR-1</td><td>ECMS shall detect falls using sensor fusion from wearable devices and ambient sensors.</td><td>Must</td></tr>
+      <tr><td>FR-2</td><td>ECMS shall detect abnormal heart rates (too slow or too fast) using customizable thresholds and AI baselines.</td><td>Must</td></tr>
+      <tr><td>FR-3</td><td>ECMS shall notify designated caregivers via push notification, SMS, and voice call with escalation policies.</td><td>Must</td></tr>
+      <tr><td>FR-4</td><td>ECMS shall provide a caregiver mobile app for live status monitoring, historical data, and geofenced check-ins.</td><td>Should</td></tr>
+      <tr><td>FR-5</td><td>ECMS shall support voice interactions for the elder including help requests and medication reminders.</td><td>Should</td></tr>
+      <tr><td>FR-6</td><td>ECMS shall offer configurable daily schedules and reminders for medications, hydration, and appointments.</td><td>Could</td></tr>
+      <tr><td>FR-7</td><td>ECMS shall provide a command-center dashboard for operators to monitor multiple client households.</td><td>Should</td></tr>
+      <tr><td>FR-8</td><td>ECMS shall support offline buffering on the edge gateway for at least 24 hours of continuous operation.</td><td>Must</td></tr>
+      <tr><td>FR-9</td><td>ECMS shall allow configurable consent and data-sharing policies per user with granular permissions.</td><td>Must</td></tr>
+      <tr><td>FR-10</td><td>ECMS shall export immutable audit logs for all data access, alerts, and administrative actions.</td><td>Must</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Non-Functional Requirements</h3>
+  <table class="table">
+    <thead><tr><th>ID</th><th>Requirement</th></tr></thead>
+    <tbody>
+      <tr><td>NFR-1 (Availability)</td><td>The system shall be available and functioning nearly all the time, especially for critical alerts.</td></tr>
+      <tr><td>NFR-2 (Latency)</td><td>Alerts must be delivered quickly from the moment an event is detected.</td></tr>
+      <tr><td>NFR-3 (Security)</td><td>All data must be encrypted both when stored and when transmitted over networks.</td></tr>
+      <tr><td>NFR-4 (Privacy)</td><td>System must minimize data collection and restrict access to only authorized users.</td></tr>
+      <tr><td>NFR-5 (Scalability)</td><td>System must handle growth by adding more servers rather than upgrading existing ones.</td></tr>
+      <tr><td>NFR-6 (Reliability)</td><td>System must continue working even when some parts fail, and fail gracefully when necessary.</td></tr>
+      <tr><td>NFR-7 (Usability)</td><td>Interfaces must be easy to use for elderly users and their caregivers, including those with disabilities.</td></tr>
+      <tr><td>NFR-8 (Maintainability)</td><td>System must be built from well-documented, independent modules that can be monitored and maintained.</td></tr>
+    </tbody>
+  </table>
+
+</div>
+
+  <div class="footer">
+    © 2025 - Prepared by <strong>Nelli Yayloyan</strong>. Last updated 2025-10-28 16:45.
+  </div>
+</div>
+</body>
+</html>
